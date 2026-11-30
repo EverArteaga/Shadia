@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para ti, Shadia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rosa:#e8447f; --rosa-suave:#f6c9d9; --crema:#fff6f8; --vino:#8c1d45; --tinta:#5a2b3c;
+  --script:"Great Vibes","Brush Script MT",cursive;
+  --serif:"Cormorant Garamond",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:radial-gradient(circle at 30% 20%,#fff 0,var(--crema) 45%,#fbdde8 100%);
+  font-family:var(--serif);color:var(--tinta);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#corazones,#petalos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#corazones{z-index:0}
+#petalos{z-index:5}
+.pantalla{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s;
+}
+.pantalla.activa{opacity:1;visibility:visible}
+.titulo{font-family:var(--script);color:var(--vino);font-size:clamp(2.6rem,10vw,4rem);line-height:1.1}
+.sub{font-style:italic;font-size:1.15rem;margin-top:10px;opacity:.85}
+
+/* Huella */
+.huella{
+  margin:34px 0 18px;width:150px;height:150px;border-radius:50%;border:0;background:#fff;
+  box-shadow:0 10px 30px rgba(232,68,127,.25);position:relative;cursor:pointer;touch-action:none;user-select:none;
+  display:grid;place-items:center;
+}
+.huella svg.anillo{position:absolute;inset:-6px;width:162px;height:162px;transform:rotate(-90deg)}
+.anillo circle{fill:none;stroke-width:4}
+.anillo .base{stroke:var(--rosa-suave)}
+.anillo .prog{stroke:var(--rosa);stroke-linecap:round;stroke-dasharray:490;stroke-dashoffset:490}
+.huella .dedo{width:84px;height:84px;color:var(--rosa);transition:transform .3s}
+.huella.presionando .dedo{transform:scale(.92)}
+.huella:focus-visible{outline:3px solid var(--vino);outline-offset:8px}
+.pista{font-size:1rem;opacity:.7}
+#bienvenida{font-family:var(--script);color:var(--rosa);font-size:2rem;min-height:2.6rem;opacity:0;transition:opacity .6s}
+#bienvenida.ver{opacity:1}
+
+/* Sobre */
+.sobre-wrap{margin-top:34px;width:min(300px,78vw);perspective:900px}
+.sobre{position:relative;width:100%;aspect-ratio:1.5;cursor:pointer;border:0;background:none;display:block}
+.sobre .cuerpo{position:absolute;inset:0;background:linear-gradient(160deg,#fde7ee,#f7c4d4);border-radius:8px;box-shadow:0 14px 34px rgba(140,29,69,.22)}
+.sobre .cuerpo::before,.sobre .cuerpo::after{content:"";position:absolute;bottom:0;width:52%;height:62%;background:rgba(255,255,255,.35)}
+.sobre .cuerpo::before{left:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+.sobre .cuerpo::after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.sobre .tapa{
+  position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#f9d3df,#f2b4c8);
+  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s ease;z-index:2;border-radius:8px 8px 0 0;
+}
+.sobre .sello{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);z-index:3;color:var(--rosa);filter:drop-shadow(0 3px 6px rgba(140,29,69,.35));animation:latido 1.6s ease-in-out infinite}
+.sobre.abierto .tapa{transform:rotateX(180deg)}
+.sobre.abierto .sello{opacity:0;transition:opacity .3s;animation:none}
+.sobre:focus-visible{outline:3px solid var(--vino);outline-offset:8px}
+@keyframes latido{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.15)}}
+
+/* Carta */
+.carta{
+  width:min(440px,92vw);max-height:84vh;overflow:auto;background:#fff;border-radius:6px;padding:30px 26px 22px;
+  box-shadow:0 20px 50px rgba(140,29,69,.25);text-align:left;transform:translateY(40px) scale(.96);transition:transform .9s ease;
+}
+.activa .carta{transform:none}
+.carta h2{font-family:var(--script);color:var(--vino);font-size:2.3rem;font-weight:400;margin-bottom:12px}
+.carta p{font-size:1.15rem;line-height:1.55;margin-bottom:14px}
+.firma{font-family:var(--script);color:var(--vino);font-size:1.9rem;text-align:right}
+.btn{
+  font-family:var(--serif);font-size:1.15rem;font-weight:600;color:#fff;background:var(--rosa);border:0;border-radius:999px;
+  padding:12px 30px;cursor:pointer;box-shadow:0 8px 20px rgba(232,68,127,.35);transition:transform .2s,background .2s;
+}
+.btn:hover{transform:translateY(-2px);background:#d63372}
+.btn:focus-visible{outline:3px solid var(--vino);outline-offset:4px}
+.carta .btn{display:block;margin:18px auto 0}
+
+/* Pregunta */
+.pregunta{font-family:var(--script);color:var(--vino);font-size:clamp(2.8rem,11vw,4.6rem);line-height:1.1}
+.botones{margin-top:44px;display:flex;gap:22px;justify-content:center;align-items:center;min-height:56px;flex-wrap:wrap}
+.btn.no{background:#fff;color:var(--vino);box-shadow:0 6px 16px rgba(140,29,69,.18);border:2px solid var(--rosa-suave)}
+.btn.no:hover{background:#fff}
+.btn.si{font-size:1.35rem;padding:14px 38px}
+.resp{font-family:var(--script);color:var(--vino);font-size:clamp(2.6rem,10vw,4.2rem);line-height:1.15}
+.resp-sub{font-size:1.3rem;margin-top:16px;max-width:360px;line-height:1.5}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+<canvas id="corazones" aria-hidden="true"></canvas>
+<canvas id="petalos" aria-hidden="true"></canvas>
+
+<!-- 1. Huella -->
+<section class="pantalla activa" id="p1">
+  <h1 class="titulo" id="t1">Para ti, Shadia</h1>
+  <p class="sub">Solo tú puedes abrir esto</p>
+  <button class="huella" id="huella" aria-label="Mantén presionada la huella para entrar">
+    <svg class="anillo" viewBox="0 0 162 162" aria-hidden="true"><circle class="base" cx="81" cy="81" r="78"/><circle class="prog" id="prog" cx="81" cy="81" r="78"/></svg>
+    <svg class="dedo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 3a8 8 0 0 0-8 8v2"/><path d="M12 6.5a4.5 4.5 0 0 0-4.5 4.5c0 3.5-.5 5.5-1.5 8"/>
+      <path d="M12 3a8 8 0 0 1 8 8c0 3-.6 5.2-1.6 7.2"/><path d="M12 9.8a1.2 1.2 0 0 0-1.2 1.2c0 3.6-1 6.2-2.6 8.6"/>
+      <path d="M12 6.5a4.5 4.5 0 0 1 4.5 4.5c0 2.6-.3 4.6-1 6.4"/><path d="M12 9.8a1.2 1.2 0 0 1 1.2 1.2c0 3-.5 5.2-1.4 7.2"/>
+    </svg>
+  </button>
+  <p class="pista" id="pista">Mantén presionada la huella</p>
+  <p id="bienvenida">Bienvenida, Shadia</p>
+</section>
+
+<!-- 2. Sobre -->
+<section class="pantalla" id="p2">
+  <h2 class="titulo">Tengo algo para ti</h2>
+  <p class="sub">Toca el sobre para abrirlo</p>
+  <div class="sobre-wrap">
+    <button class="sobre" id="sobre" aria-label="Abrir el sobre">
+      <span class="cuerpo"></span>
+      <span class="tapa"></span>
+      <svg class="sello" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.5 1 5.3 3 1.8-2 3.3-3 5.3-3 3.700 0 5.800 3.900 4.300 7.300C19.500 16.400 12 21 12 21z"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- 3. Carta -->
+<section class="pantalla" id="p3">
+  <article class="carta" id="carta">
+    <h2 id="cartaSaludo"></h2>
+    <div id="cartaTexto"></div>
+    <p class="firma" id="cartaFirma"></p>
+    <button class="btn" id="seguir">Sigue leyendo</button>
+  </article>
+</section>
+
+<!-- 4. Pregunta -->
+<section class="pantalla" id="p4">
+  <h2 class="pregunta" id="pregunta"></h2>
+  <div class="botones" id="botones">
+    <button class="btn si" id="si">Sí</button>
+    <button class="btn no" id="no">No</button>
+  </div>
+</section>
+
+<!-- 5. Respuesta -->
+<section class="pantalla" id="p5">
+  <h2 class="resp" id="respTitulo"></h2>
+  <p class="resp-sub" id="respSub"></p>
+</section>
+
+<script>
+/* ========= EDITA AQUÍ TUS TEXTOS ========= */
+const CONFIG = {
+  nombre: "Shadia",
+  firma: "Randall",
+  saludo: "Querida Shadia,",
+  carta: [
+    "No sé en qué momento empezaste a ser la persona con la que más quiero hablar, pero así pasó. Contigo hasta lo normal se siente bonito.",
+    "Me gusta cómo eres, cómo me haces reír y lo tranquilo que me siento cuando estás cerca. Quería decírtelo de una forma que no se te olvide.",
+    "Hice esta página con mucho cuidado, porque lo que sigue es lo más importante que quiero preguntarte."
+  ],
+  pregunta: "Shadia, ¿quieres ser mi novia?",
+  siTitulo: "¡Dijiste que sí!",
+  siTexto: "Me acabas de hacer muy feliz. Gracias por querer empezar esto conmigo. — Randall",
+  /* mensajes que va mostrando el botón "No" mientras se escapa */
+  noTextos: ["No","¿Segura?","Piénsalo bien","Mira que soy buena gente","Casi me haces llorar","Ya, di que sí"]
+};
+/* ========================================== */
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function ir(id){
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+}
+
+/* Fondo de corazones */
+const cv = $("corazones"), cx = cv.getContext("2d");
+let W, H, dpr = Math.min(devicePixelRatio || 1, 2);
+function ajustar(){ W = innerWidth; H = innerHeight; [cv,pet].forEach(c=>{c.width=W*dpr;c.height=H*dpr;}); cx.setTransform(dpr,0,0,dpr,0,0); px.setTransform(dpr,0,0,dpr,0,0); }
+const pet = $("petalos"), px = pet.getContext("2d");
+function corazon(c,x,y,s,rot,color,alpha){
+  c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s); c.globalAlpha = alpha; c.fillStyle = color;
+  c.beginPath(); c.moveTo(0,.35); c.bezierCurveTo(-1.1,-.5,-.6,-1.2,0,-.6); c.bezierCurveTo(.6,-1.2,1.1,-.5,0,.35); c.fill(); c.restore();
+}
+const fondo = Array.from({length:22},()=>({x:Math.random(),y:Math.random(),s:8+Math.random()*16,v:.15+Math.random()*.35,f:Math.random()*6,a:.12+Math.random()*.2}));
+/* Pétalos */
+let petalos = [], lluvia = 0;
+function lanzarPetalos(n){
+  for(let i=0;i<n;i++) petalos.push({x:Math.random()*W,y:-20-Math.random()*H*.6,s:6+Math.random()*8,vy:1+Math.random()*1.6,vx:-.5+Math.random(),r:Math.random()*6,vr:(Math.random()-.5)*.06,c:["#e8447f","#f59bb9","#c2185b","#fbc4d4"][i%4]});
+}
+function bucle(t){
+  cx.clearRect(0,0,W,H);
+  fondo.forEach(h=>{
+    h.y -= h.v/H*60*.016*6; if(h.y < -.05) h.y = 1.05;
+    corazon(cx, h.x*W + Math.sin(t/1500+h.f)*12, h.y*H, h.s, Math.sin(t/2000+h.f)*.3, "#e8447f", h.a);
+  });
+  px.clearRect(0,0,W,H);
+  petalos.forEach(p=>{
+    p.y += p.vy; p.x += p.vx + Math.sin(p.y/40)*.6; p.r += p.vr;
+    px.save(); px.translate(p.x,p.y); px.rotate(p.r); px.fillStyle = p.c; px.globalAlpha = .85;
+    px.beginPath(); px.ellipse(0,0,p.s,p.s*.55,0,0,Math.PI*2); px.fill(); px.restore();
+  });
+  petalos = petalos.filter(p => p.y < H + 30);
+  if(lluvia > 0 && !reduce){ lluvia--; if(lluvia % 4 === 0) lanzarPetalos(3); }
+  requestAnimationFrame(bucle);
+}
+addEventListener("resize", ajustar); ajustar(); requestAnimationFrame(bucle);
+
+/* 1. Huella: mantener presionada */
+const huella = $("huella"), prog = $("prog"), LARGO = 490, DURACION = 1500;
+let inicio = 0, raf = 0, entrado = false;
+function paso(t){
+  const f = Math.min((t - inicio)/DURACION, 1);
+  prog.style.strokeDashoffset = LARGO*(1-f);
+  if(f >= 1){ completar(); return; }
+  raf = requestAnimationFrame(paso);
+}
+function empezar(e){ if(entrado) return; e.preventDefault(); huella.classList.add("presionando"); inicio = performance.now(); raf = requestAnimationFrame(paso); }
+function soltar(){ if(entrado) return; huella.classList.remove("presionando"); cancelAnimationFrame(raf); prog.style.strokeDashoffset = LARGO; }
+function completar(){
+  entrado = true; huella.classList.remove("presionando"); $("pista").style.display = "none"; $("bienvenida").classList.add("ver");
+  if(navigator.vibrate) navigator.vibrate(40);
+  setTimeout(()=>ir("p2"), 1500);
+}
+huella.addEventListener("pointerdown", empezar);
+["pointerup","pointerleave","pointercancel"].forEach(ev => huella.addEventListener(ev, soltar));
+huella.addEventListener("keydown", e => { if((e.key===" "||e.key==="Enter") && !e.repeat) empezar(e); });
+huella.addEventListener("keyup", soltar);
+huella.addEventListener("contextmenu", e => e.preventDefault());
+
+/* 2. Sobre */
+$("sobre").addEventListener("click", function(){
+  this.classList.add("abierto"); lluvia = 140;
+  setTimeout(()=>ir("p3"), 900);
+});
+
+/* 3. Carta */
+$("cartaSaludo").textContent = CONFIG.saludo;
+$("cartaTexto").innerHTML = CONFIG.carta.map(t => `<p>${t.replace(/</g,"&lt;")}</p>`).join("");
+$("cartaFirma").textContent = "Siempre tuyo, " + CONFIG.firma;
+$("seguir").addEventListener("click", ()=>{ ir("p4"); });
+
+/* 4. Pregunta */
+$("pregunta").textContent = CONFIG.pregunta;
+const no = $("no"), si = $("si"); let intentos = 0, escala = 1;
+function huir(e){
+  if(e) e.preventDefault();
+  intentos++;
+  no.textContent = CONFIG.noTextos[Math.min(intentos, CONFIG.noTextos.length-1)];
+  escala = Math.min(escala + .18, 2.2); si.style.transform = `scale(${escala})`;
+  no.style.position = "fixed";
+  const r = no.getBoundingClientRect(), m = 16;
+  const x = m + Math.random()*(innerWidth - r.width - m*2);
+  const y = m + Math.random()*(innerHeight - r.height - m*2);
+  no.style.left = x + "px"; no.style.top = y + "px"; no.style.zIndex = 8;
+}
+no.addEventListener("pointerenter", huir);
+no.addEventListener("pointerdown", huir);
+no.addEventListener("click", huir);
+si.addEventListener("click", ()=>{
+  $("respTitulo").textContent = CONFIG.siTitulo; $("respSub").textContent = CONFIG.siTexto;
+  ir("p5"); lluvia = 600; if(navigator.vibrate) navigator.vibrate([60,40,60]);
+});
+</script>
+</body>
+</html>
